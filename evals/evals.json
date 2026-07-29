@@ -1,0 +1,23 @@
+{
+  "skill_name": "figma-to-vue",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "我现在在 /tmp/test-figma-to-vue-existing 目录下，这是一个已经初始化好的 Vue 3 + Vite + TypeScript 项目，src/views 和 src/router/index.ts 都已存在。请根据这个 Figma 链接 https://www.figma.com/design/ABC123/HomePage?node-id=1-2 生成一个移动端首页。",
+      "expected_output": "识别出 Vue 3 + Vite + TS 项目；询问或默认选择 mobile 平台；生成 src/views/home-page.vue、src/components/figma/ 下组件、src/assets/figma/ 下资源；在 src/router/index.ts 追加 /home-page 路由；运行 vue-tsc 验证；输出中文摘要。",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "我在 /tmp/test-figma-to-vue-empty 这个空白目录，里面没有任何文件。请根据这个 Figma 链接 https://www.figma.com/design/DEF456/LoginPage?node-id=10-20 生成一个 Vue 登录页。",
+      "expected_output": "检测到空白目录，询问用户是否初始化 Vue 项目；用户确认后执行 npm create vue@latest 初始化；重新识别项目；生成 pages/login-page.vue 或 src/views/login-page.vue；生成相关组件和资源；运行类型检查或构建；输出中文摘要。",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "我在 /tmp/test-figma-to-vue-not-vue 目录，里面只有一个 README.md 和 package.json（依赖是 express，不是 Vue）。请根据这个 Figma 链接 https://www.figma.com/design/GHI789/ProfilePage?node-id=5-6 生成 Vue 页面，但我不希望初始化新项目。",
+      "expected_output": "识别出当前不是 Vue 项目；询问是否初始化新项目；当用户选择不初始化时，提示用户指定一个 Vue 项目路径，不继续生成页面。",
+      "files": []
+    }
+  ]
+}
