@@ -242,7 +242,7 @@ npm install
 如果 Figma MCP 调用失败，询问用户是否回退到 REST API 模式。回退时需要用户提供 `FIGMA_TOKEN`。
 
 获取 token 后：
-1. 将 token 写入项目根目录 `.env` 文件，例如：`FIGMA_TOKEN=figd_xxx`
+1. 将 token 写入项目根目录 `.env` 文件，例如：`FIGMA_TOKEN=your_figma_token_here`
 2. **立即检查 `.gitignore`**，确保 `.env` 和 `.env.*` 已被忽略。如果 `.gitignore` 中没有，必须追加：
    ```
    # Environment variables

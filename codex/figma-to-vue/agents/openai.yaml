@@ -1,0 +1,4 @@
+interface:
+  display_name: "Figma to Vue"
+  short_description: "将 Figma 设计稿生成 Vue/Nuxt 页面与组件"
+  default_prompt: "Use $figma-to-vue to turn this Figma design link into a runnable Vue/Nuxt page."
