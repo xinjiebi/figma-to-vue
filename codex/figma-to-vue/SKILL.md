@@ -127,7 +127,7 @@ Also infer scroll behavior:
 
 Apply the confirmed page type consistently:
 
-- `mobile`: root uses `width: 100vw; min-height: 100vh; overflow-x: hidden;`; content must not be hard-coded as a centered 360/375px canvas; use `rem`, percentages, and responsive images.
+- `mobile`: root uses `width: 100%; max-width: 100vw; min-height: 100vh; overflow-x: hidden; box-sizing: border-box;`; content must not be hard-coded as a centered 360/375px canvas; use `rem`, percentages, and responsive images. Use `100vw` only for the outermost viewport layer, and never combine it with horizontal padding or margin on the same element.
 - `tablet`: max width 1024px, centered, with mobile fallback on small screens.
 - `web`: max width 1440px or the actual frame width, centered, using flex/grid and the project's spacing conventions.
 - `responsive`: combine breakpoints or container queries, preferring the project's existing responsive system.
@@ -160,6 +160,17 @@ Use the project's existing patterns first:
 - SCSS/Less project: use `<style scoped lang="scss">` or `<style scoped lang="less">`.
 - CSS Modules project: follow existing module conventions.
 - Otherwise use scoped CSS.
+
+Prevent horizontal layout overflow during generation:
+
+- Add a component-scoped box model guard for generated Figma pages and modules, for example `.figma-page, .figma-page * { box-sizing: border-box; }` or the project's equivalent reset.
+- For every generated page section, reusable component root, card, toolbar, list row, form control, fixed bar, and image wrapper, check the horizontal footprint before writing CSS: declared width + horizontal padding + border + margin must not exceed the parent width.
+- Treat Figma auto-layout padding as internal padding on the element, not as external margins on a `width: 100%` child. A `width: 100%` element may keep horizontal padding/border only when it uses `box-sizing: border-box`.
+- Do not combine `width: 100%` or `width: 100vw` with horizontal margins on the same element. Prefer parent padding, `gap`, or an inner content wrapper. If a visual inset is required on the same node, use `width: auto`, `max-width: 100%`, and `margin-inline` carefully, or use `width: calc(100% - <left inset> - <right inset>)`.
+- Nested modules should use `width: 100%` plus `max-width: 100%` and `min-width: 0`; reserve `100vw` for the viewport root only. Flex/grid children that contain long text, images, chips, or controls must include `min-width: 0` so they can shrink inside the parent.
+- Prefer `gap` for spacing between sibling items. Avoid using child margins to recreate Figma auto-layout spacing when the parent is flex/grid, because sibling margins can make rows exceed the parent width.
+- For absolutely positioned elements pinned to both sides, use `left` and `right` or logical insets instead of `left` plus `width: 100%`. If the Figma node has clipping enabled, mirror it with `overflow: hidden` on the clipping container.
+- Images, SVGs, canvases, and exported assets must use `max-width: 100%` and stable display sizing unless the Figma frame intentionally scrolls horizontally.
 
 Generate real controls for user-editable UI:
 
@@ -212,6 +223,7 @@ For visual QA:
 - Capture the target route at the Figma frame size first, for example `360x800` for a 360px mobile frame. Prefer an installed browser channel such as Chrome if Playwright's bundled browser is missing.
 - Wait for a page-specific selector before screenshotting. If the screenshot is blank, check the dev server process, route URL, browser console/runtime errors, and whether the server is bound to the requested host.
 - Check both static fidelity and expected interaction behavior: type into editable fields, toggle switches, select options/chips, and ensure text does not overflow controls.
+- During screenshot QA, assert that the page has no unintended horizontal overflow. In the browser console or Playwright, compare `document.documentElement.scrollWidth` and `document.documentElement.clientWidth`, and inspect/fix any generated element whose bounding rect extends past the viewport unless the Figma frame intentionally requires horizontal scrolling.
 
 ## Final Report
 

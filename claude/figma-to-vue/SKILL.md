@@ -153,7 +153,7 @@ npm install
 使用 AskUserQuestion 展示推荐选项并让用户确认或修改。例如：
 
 > 根据 Figma 画板宽度（360px），推荐生成 **mobile** 页面。请确认页面类型：
-> 1. mobile（手机屏幕，宽度 100vw 自适应）
+> 1. mobile（手机屏幕，宽度 100% 自适应）
 > 2. tablet（平板屏幕，居中最大宽度 1024px）
 > 3. web（电脑屏幕，居中最大宽度 1440px）
 > 4. responsive（响应式，结合上述三种方案）
@@ -165,7 +165,8 @@ npm install
 确认页面类型后，按以下策略生成 CSS：
 
 **mobile**
-- 根容器使用 `width: 100vw; min-height: 100vh; overflow-x: hidden;`
+- 根容器使用 `width: 100%; max-width: 100vw; min-height: 100vh; overflow-x: hidden; box-sizing: border-box;`
+- `100vw` 仅用于最外层 viewport 容器，不得和横向 padding / margin 放在同一个元素上
 - 页面内容宽度必须占满视口，不得出现固定 360px/375px 的居中留白
 - 使用 `rem` 单位，基于设计稿实际宽度设定根字体大小：`font-size: calc(100vw / 设计稿宽度px)`
 - 桌面端预览时可通过媒体查询（如 `@media (min-width: 480px)`）恢复为居中手机画布，但 mobile 类型本身以 100% 宽度为首要目标
@@ -292,7 +293,8 @@ npm install
 根据步骤 4 确认的页面类型生成对应的自适应方案。页面类型必须在生成代码前由用户确认，不同平台的 CSS 策略不得混用。
 
 **mobile**
-- 根容器使用 `width: 100vw; min-height: 100vh; overflow-x: hidden;`
+- 根容器使用 `width: 100%; max-width: 100vw; min-height: 100vh; overflow-x: hidden; box-sizing: border-box;`
+- `100vw` 仅用于最外层 viewport 容器，不得和横向 padding / margin 放在同一个元素上
 - 页面宽度必须占满视口，不得使用固定 360px/375px 宽度加居中留白
 - 使用 `rem` 单位，根字体大小基于设计稿实际宽度：`font-size: calc(100vw / 设计稿宽度px)`
 - 例如设计稿宽 360px 时：`font-size: calc(100vw / 3.6)`
@@ -322,11 +324,30 @@ npm install
 - CSS Modules → 使用 CSS Modules
 - 无特殊方案 → 使用 scoped CSS
 
-### 6.6 组件拆分
+### 6.6 横向溢出防护
+
+生成每个 Figma 页面和模块时，必须先检查盒模型，避免 `width: 100%` 叠加横向 padding / margin 后超出父容器。
+
+- 为生成的 Figma 页面或模块添加局部盒模型保护，例如：
+  ```css
+  .figma-page,
+  .figma-page * {
+    box-sizing: border-box;
+  }
+  ```
+- 对页面 section、组件根节点、卡片、工具栏、列表行、表单控件、固定底栏、图片容器逐一检查：声明宽度 + 左右 padding + border + margin 不得超过父容器宽度。
+- Figma auto-layout 的 padding 应转成当前元素的内部 padding，不要转成 `width: 100%` 子元素的外部 margin。
+- 不要在同一个元素上同时使用 `width: 100%` / `width: 100vw` 和左右 margin。需要视觉缩进时，优先用父级 padding、flex/grid 的 `gap`，或增加内部内容容器。
+- 嵌套模块默认使用 `width: 100%; max-width: 100%; min-width: 0;`。flex/grid 子元素包含长文本、图片、chip 或控件时必须设置 `min-width: 0`，避免撑开父容器。
+- 兄弟元素间距优先使用父级 `gap`。避免用子元素 margin 模拟 Figma auto-layout spacing，因为子元素 margin 容易让整行超过父容器。
+- 绝对定位元素如果左右贴边，使用 `left` + `right` 或 logical inset，不要使用 `left` + `width: 100%`。如果 Figma 节点开启 clipping，需要在对应容器上设置 `overflow: hidden`。
+- 图片、SVG、canvas 和导出资源默认使用 `max-width: 100%` 和稳定显示尺寸，除非 Figma 设计明确需要横向滚动。
+
+### 6.7 组件拆分
 
 如果 Figma 中存在可复用元素（按钮、卡片、列表项等），建议拆分为独立组件，放到 `components/figma/` 目录，并在页面中引用。
 
-### 6.7 覆盖已有文件
+### 6.8 覆盖已有文件
 
 在生成任何文件之前，必须先检查目标路径是否已存在文件。
 
@@ -388,6 +409,14 @@ npm install
    - 组件未注册
 4. 修复后重新验证
 5. 仍失败则列出问题清单，请用户手动处理
+
+如果执行视觉对比或截图 QA，还必须检查页面是否存在非预期横向滚动：
+
+```js
+document.documentElement.scrollWidth <= document.documentElement.clientWidth
+```
+
+如果 `scrollWidth` 大于 `clientWidth`，定位并修复超出 viewport 的生成元素；只有 Figma 设计明确要求横向滚动时，才允许对应容器横向滚动。
 
 ---
 
