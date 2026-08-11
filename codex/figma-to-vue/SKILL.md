@@ -1,11 +1,23 @@
 ---
 name: figma-to-vue
 description: Convert Figma designs into runnable Vue/Nuxt pages, components, routes, styles, and static assets. Use when the user provides a Figma link and asks for Vue code, says figma-to-vue or fvg, wants to implement a Figma design in an empty or existing Vue 2, Vue 3, Nuxt 2, or Nuxt 3 project, or needs generated Vue code synchronized, batch-created, validated, or visually compared against Figma. Do not use for editing Figma files, drawing in Figma, converting to React/plain HTML, Figma plugin development, or unrelated Vue configuration tasks.
+metadata:
+  version: "1.0.0"
 ---
 
 # Figma To Vue
 
 Turn a Figma frame into a working Vue/Nuxt implementation while respecting the target project's existing framework, routing, styling, and file ownership.
+
+## Versioning
+
+Use `metadata.version` in the YAML frontmatter as the skill version source of truth.
+
+- Start from `1.0.0` and keep Semantic Versioning format: `major.minor.patch`.
+- Bump `patch` for wording, validation, or narrow bug-fix instruction updates.
+- Bump `minor` for new supported workflows, new output rules, or meaningful capability additions.
+- Bump `major` for changes that remove support, change required inputs, or materially alter expected output behavior.
+- When modifying this skill, update `metadata.version` in the same change and mention the old and new version in the final report.
 
 ## Workflow
 
