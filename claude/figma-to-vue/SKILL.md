@@ -5,11 +5,23 @@ description: |
   当用户粘贴 Figma 链接并要求生成 Vue 代码、提到 figma-to-vue 或其别名 fvg、
   或想要在空白/现有的 Vue 2 / Vue 3 / Nuxt 2 / Nuxt 3 项目中接入 Figma 设计稿时使用本 skill。
   跳过以下场景：编辑 Figma、转换为 React/HTML、在 Figma 中绘制、Figma 插件用法、纯 Vue 配置问题。
+metadata:
+  version: "1.0.0"
 ---
 
 # figma-to-vue
 
 将 Figma 设计稿转化为可运行的 Vue 页面、组件、路由与静态资源。本 skill 负责项目识别、Figma 数据读取、页面类型推断、代码生成与构建验证的完整流程。
+
+## 版本管理
+
+使用 YAML frontmatter 中的 `metadata.version` 作为本 skill 的版本来源。
+
+- 初始版本为 `1.0.0`，保持 Semantic Versioning 格式：`major.minor.patch`。
+- 文案、校验规则或窄范围问题修复更新时递增 `patch`。
+- 新增支持流程、输出规则或有实质能力增加时递增 `minor`。
+- 移除支持能力、改变必需输入或显著改变预期输出行为时递增 `major`。
+- 每次修改本 skill 时，在同一次变更中更新 `metadata.version`，并在最终报告里说明旧版本和新版本。
 
 ## 触发条件
 
